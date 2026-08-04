@@ -1,0 +1,308 @@
+{
+  "info": {
+    "_postman_id": "1c34678f-b6cf-4f5d-a1ed-a44e8d94b00a",
+    "name": "API Produtos Multicamadas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52876656",
+    "_collection_link": "https://go.postman.co/collection/52876656-1c34678f-b6cf-4f5d-a1ed-a44e8d94b00a?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Listar produtos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Listagem realizada com sucesso\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const response = pm.response.json();\r",
+              "\r",
+              "pm.test(\"A resposta indica sucesso\", function () {\r",
+              "    pm.expect(response.success).to.eql(true);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"A resposta contém uma lista de produtos\", function () {\r",
+              "    pm.expect(response.data).to.be.an(\"array\");\r",
+              "    pm.expect(response.data.length).to.be.at.least(50);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"A paginação informa pelo menos 50 produtos\", function () {\r",
+              "    pm.expect(response.pagination).to.exist;\r",
+              "    pm.expect(response.pagination.totalItems).to.be.at.least(50);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?page=1&limit=100",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "100"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Criar produto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Produto criado com sucesso\", function () {\r",
+              "    pm.response.to.have.status(201);\r",
+              "});\r",
+              "\r",
+              "const response = pm.response.json();\r",
+              "\r",
+              "pm.collectionVariables.set(\"productId\", response.data.id);\r",
+              "\r",
+              "pm.test(\"ID do produto foi retornado\", function () {\r",
+              "    pm.expect(response.data.id).to.exist;\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"sku\": \"POSTMAN-001\",\r\n  \"name\": \"Produto criado pelo Postman\",\r\n  \"description\": \"Produto utilizado para testar o CRUD da API.\",\r\n  \"price\": 199.9,\r\n  \"stock\": 15,\r\n  \"active\": true\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Buscar produto por ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Produto encontrado com sucesso\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const response = pm.response.json();\r",
+              "\r",
+              "pm.test(\"A resposta indica sucesso\", function () {\r",
+              "    pm.expect(response.success).to.eql(true);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"O ID retornado corresponde ao productId\", function () {\r",
+              "    pm.expect(response.data.id)\r",
+              "        .to.eql(pm.collectionVariables.get(\"productId\"));\r",
+              "});\r",
+              "\r",
+              "pm.test(\"O produto possui os campos obrigatórios\", function () {\r",
+              "    pm.expect(response.data).to.have.property(\"sku\");\r",
+              "    pm.expect(response.data).to.have.property(\"name\");\r",
+              "    pm.expect(response.data).to.have.property(\"price\");\r",
+              "    pm.expect(response.data).to.have.property(\"stock\");\r",
+              "    pm.expect(response.data).to.have.property(\"active\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "{{productId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Atualizar produto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Produto atualizado com sucesso\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const response = pm.response.json();\r",
+              "\r",
+              "pm.test(\"A resposta indica sucesso\", function () {\r",
+              "    pm.expect(response.success).to.eql(true);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"O produto correto foi atualizado\", function () {\r",
+              "    pm.expect(response.data.id)\r",
+              "        .to.eql(pm.collectionVariables.get(\"productId\"));\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Os campos foram atualizados\", function () {\r",
+              "    pm.expect(response.data.name)\r",
+              "        .to.eql(\"Produto atualizado pelo Postman\");\r",
+              "\r",
+              "    pm.expect(response.data.price).to.eql(249.9);\r",
+              "    pm.expect(response.data.stock).to.eql(30);\r",
+              "    pm.expect(response.data.active).to.eql(false);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Produto atualizado pelo Postman\",\r\n  \"description\": \"Produto atualizado durante o teste de CRUD da API.\",\r\n  \"price\": 249.9,\r\n  \"stock\": 30,\r\n  \"active\": false\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/products/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "{{productId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Excluir produto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Produto excluído com sucesso\", function () {\r",
+              "    pm.response.to.have.status(204);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"A resposta não possui conteúdo\", function () {\r",
+              "    pm.expect(pm.response.text()).to.eql(\"\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "{{productId}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    }
+  ]
+}
